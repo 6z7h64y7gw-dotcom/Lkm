@@ -1,0 +1,121 @@
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Slow Motion Pink Heart</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #111;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .heart-text {
+            position: absolute;
+            font-weight: bold;
+            white-space: nowrap;
+            color: #ff69b4;
+            text-shadow: 
+                0 0 5px #ff1493, 
+                0 0 10px #ff1493, 
+                0 0 20px #ff1493, 
+                0 0 30px #ff1493;
+            transform: translate(-50%, -50%);
+            user-select: none;
+            pointer-events: none;
+        }
+        .center-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff69b4;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff1493, 0 0 25px #ff1493;
+            animation: pulse 2s infinite ease-in-out;
+            text-align: center;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.85; }
+            50% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div class="center-glow">🩷</div>
+    </div>
+
+    <script>
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.expand();
+        }
+
+        const container = document.getElementById('container');
+        const totalItems = 48; // Количество надписей в контуре сердца
+        const word = "I Love You"; // Текст, из которого строится сердце
+        const elements = [];
+
+        // Адаптивный размер шрифта под экран телефона
+        const baseSize = Math.min(window.innerWidth, window.innerHeight);
+        const fontSize = Math.max(11, Math.floor(baseSize / 28));
+
+        for (let i = 0; i < totalItems; i++) {
+            const el = document.createElement('div');
+            el.className = 'heart-text';
+            el.innerText = word;
+            el.style.fontSize = fontSize + 'px';
+            container.appendChild(el);
+            elements.push(el);
+        }
+
+        let angle = 0;
+
+        function animate() {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const scale = Math.min(window.innerWidth, window.innerHeight) / 38;
+
+            for (let i = 0; i < totalItems; i++) {
+                // Плавное движение по контуру сердца (Slow Motion)
+                const t = (i / totalItems) * Math.PI * 2 + angle;
+                
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+                // Эффект легкого объема и мерцания
+                const depth = (Math.sin(t + angle * 2) + 1) / 2;
+                const currentScale = 0.75 + depth * 0.45;
+                const opacity = 0.5 + depth * 0.5;
+
+                const posX = centerX + x * scale;
+                const posY = centerY + y * scale;
+
+                elements[i].style.left = posX + 'px';
+                elements[i].style.top = posY + 'px';
+                elements[i].style.opacity = opacity;
+                elements[i].style.transform = `translate(-50%, -50%) scale(${currentScale})`;
+            }
+
+            angle += 0.008; // Медленная, плавная скорость вращения
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
